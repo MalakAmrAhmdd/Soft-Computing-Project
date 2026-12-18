@@ -1,13 +1,22 @@
 import sys
+import tempfile
+from glob import glob
 from pathlib import Path
 
 # allow running from repo root after building into common build dirs
 ROOT = Path(__file__).resolve().parent
-for rel in ["build/Release", "build", "cmake-build-debug", "cmake-build-release",
-            "../build/Release", "../build"]:
-    p = (ROOT / rel).resolve()
-    if p.exists():
-        sys.path.insert(0, str(p))
+build_dirs = [
+    ROOT / "build/Release", ROOT / "build",
+    ROOT / "cmake-build-debug", ROOT / "cmake-build-debug/Release",
+    ROOT / "cmake-build-release", ROOT / "cmake-build-release/Release",
+    ROOT.parent / "build/Release", ROOT.parent / "build",
+    Path(tempfile.gettempdir()) / "opencode" / "*" / "Release",
+]
+for pattern in build_dirs:
+    for match in glob(str(pattern)):
+        p = Path(match).resolve()
+        if p.exists():
+            sys.path.insert(0, str(p))
 # also allow explicit path via arg: python Test.py <build-dir>
 if len(sys.argv) > 1:
     sys.path.insert(0, sys.argv[1])
