@@ -30,3 +30,14 @@ foreach(test_name
     target_link_libraries(${test_name} PRIVATE soft_project_core)
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+# Python bindings (nanobind)
+find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
+execute_process(
+    COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
+    OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE nanobind_ROOT
+)
+find_package(nanobind CONFIG REQUIRED)
+
+nanobind_add_module(soft_project python/bindings.cpp)
+target_link_libraries(soft_project PRIVATE soft_project_core)
