@@ -16,6 +16,7 @@ add_library(soft_project_core STATIC
     src/Scaler.cpp
     src/Trainer.cpp
 )
+set_target_properties(soft_project_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(soft_project_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/inc)
 
 enable_testing()
