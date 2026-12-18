@@ -6,12 +6,10 @@ tip_pct = ctrl.Antecedent(np.linspace(0, 35, 101), 'tip_pct')
 party_size = ctrl.Antecedent(np.linspace(1, 6, 101), 'party_size')
 satisfaction = ctrl.Consequent(np.linspace(0, 100, 101), 'satisfaction')
 
-# 2. دوال العضوية (Membership Functions) - أوتوماتيك بمكتبة skfuzzy
 tip_pct.automf(3, names=['low', 'medium', 'high'])
 party_size.automf(3, names=['small', 'medium', 'large'])
 satisfaction.automf(3, names=['poor', 'average', 'satisfied'])
 
-# 3. القواعد (IF-THEN Rules)
 rules = [
     ctrl.Rule(tip_pct['low'], satisfaction['poor']),
     ctrl.Rule(tip_pct['medium'] & party_size['small'], satisfaction['average']),
@@ -19,7 +17,6 @@ rules = [
     ctrl.Rule(tip_pct['high'], satisfaction['satisfied']),
 ]
 
-# 4. بناء السيستم
 sat_ctrl = ctrl.ControlSystem(rules)
 sat_sim = ctrl.ControlSystemSimulation(sat_ctrl)
 
@@ -37,7 +34,3 @@ def get_satisfaction(predicted_tip, total_bill, size):
     else:
         label = "Satisfied"
     return round(ratio, 2), round(score, 2), label
-
-# مثال تجربة:
-# print(get_satisfaction(predicted_tip=6.0, total_bill=30.0, size=4))
-# Output: (20.0, 72.5, 'Satisfied')

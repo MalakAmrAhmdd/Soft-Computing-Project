@@ -73,6 +73,71 @@ def load_samples(path: Path) -> list[tuple[list[float], float, float, int]]:
     return samples
 
 
+def classification_metrics(
+    actual_labels: list[str], predicted_labels: list[str]
+) -> tuple[
+    list[list[int]],
+    dict[str, dict[str, float]],
+    dict[str, float],
+    dict[str, float],
+]:
+    if not actual_labels or len(actual_labels) != len(predicted_labels):
+        raise ValueError("Actual and predicted labels must have the same non-zero length")
+
+    label_indexes = {label: index for index, label in enumerate(SATISFACTION_LABELS)}
+    matrix = [[0 for _ in SATISFACTION_LABELS] for _ in SATISFACTION_LABELS]
+    for actual, predicted in zip(actual_labels, predicted_labels):
+        if actual not in label_indexes or predicted not in label_indexes:
+            raise ValueError(f"Unknown satisfaction label: {actual!r} or {predicted!r}")
+        matrix[label_indexes[actual]][label_indexes[predicted]] += 1
+
+    per_class: dict[str, dict[str, float]] = {}
+    for index, label in enumerate(SATISFACTION_LABELS):
+        true_positive = matrix[index][index]
+        false_positive = sum(
+            matrix[row][index] for row in range(len(matrix)) if row != index
+        )
+        false_negative = sum(
+            matrix[index][column]
+            for column in range(len(matrix))
+            if column != index
+        )
+        support = sum(matrix[index])
+        precision = (
+            true_positive / (true_positive + false_positive)
+            if true_positive + false_positive
+            else 0.0
+        )
+        recall = (
+            true_positive / (true_positive + false_negative)
+            if true_positive + false_negative
+            else 0.0
+        )
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if precision + recall
+            else 0.0
+        )
+        per_class[label] = {
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+            "support": float(support),
+        }
+
+    macro = {
+        metric: sum(scores[metric] for scores in per_class.values()) / len(per_class)
+        for metric in ("precision", "recall", "f1")
+    }
+    weighted = {
+        metric: sum(
+            scores[metric] * scores["support"] for scores in per_class.values()
+        ) / len(actual_labels)
+        for metric in ("precision", "recall", "f1")
+    }
+    return matrix, per_class, macro, weighted
+
+
 def evaluate_satisfaction(network, scaler, samples):
     predictions = []
     actual_labels = []
