@@ -1,0 +1,6 @@
+nanobind
+networkx
+numpy
+scikit-fuzzy
+scipy
+seaborn

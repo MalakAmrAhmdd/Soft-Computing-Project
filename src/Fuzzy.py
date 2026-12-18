@@ -2,7 +2,6 @@ import numpy as np
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
-# 1. تعريف المدخلات (نسبة البقشيش من الفاتورة + حجم الترابيزة) والمخرج (الرضا 0-100)
 tip_pct = ctrl.Antecedent(np.linspace(0, 35, 101), 'tip_pct')
 party_size = ctrl.Antecedent(np.linspace(1, 6, 101), 'party_size')
 satisfaction = ctrl.Consequent(np.linspace(0, 100, 101), 'satisfaction')
